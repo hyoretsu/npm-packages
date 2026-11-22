@@ -1,7 +1,7 @@
 {
 	"name": "@hyoretsu/profiler",
 	"description": "Continuous CPU profiler for Node.js and Bun with Pyroscope/pprof export and trace-to-profile linking",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"keywords": [
 		"bun",
 		"cpu",
