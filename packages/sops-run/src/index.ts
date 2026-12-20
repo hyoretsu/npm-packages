@@ -2,6 +2,7 @@ export { parseCliArguments, USAGE, type CliArguments } from "./args";
 export { loadDotenvFiles, parseDotenv } from "./dotenv";
 export {
 	DEFAULT_DOTENV,
+	DEFAULT_LOCAL,
 	DEFAULT_ORDER,
 	FORMATS,
 	parseOrder,

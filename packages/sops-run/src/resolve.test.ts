@@ -115,3 +115,36 @@ describe.skipIf(!hasSops)("resolveEnv with sops", () => {
 		}
 	});
 });
+
+describe.skipIf(!hasSops)("resolveEnv with local.enc.env", () => {
+	test("layers existing local files over the explicit ones and ignores missing ones", () => {
+		if (!workspace) return;
+		const shared = workspace.encrypted("shared.enc.env", "A=shared\nB=shared\n");
+		const local = workspace.encrypted("local.enc.env", "A=local\n");
+		const merged = resolveEnv({
+			dotenv: [],
+			env: {},
+			files: [shared],
+			local: [local, "/nonexistent/local.enc.env"],
+		});
+		expect(merged).toEqual({ A: "local", B: "shared" });
+		expect(resolveEnv({ dotenv: [], env: {}, files: [shared], local: [] })).toEqual({
+			A: "shared",
+			B: "shared",
+		});
+	});
+
+	test("loads local.enc.env from the working directory by default, without a warning", () => {
+		if (!workspace) return;
+		workspace.encrypted("local.enc.env", "ONLY_LOCAL=1\n");
+		const previous = process.cwd();
+		warnings.length = 0;
+		process.chdir(workspace.path("."));
+		try {
+			expect(resolveEnv({ dotenv: [], env: {}, files: [], warn }).ONLY_LOCAL).toBe("1");
+		} finally {
+			process.chdir(previous);
+		}
+		expect(warnings).toEqual([]);
+	});
+});

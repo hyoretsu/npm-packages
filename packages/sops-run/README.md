@@ -23,12 +23,14 @@ The default priority is `sops,env,dotenv`. A missing file, a missing `sops` or a
 sops-run [options] <file...> -- <command...>
 ```
 
-| Option                  | Description                                                                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-o, --order <sources>` | Priority, highest first (default `sops,env,dotenv`). `sops` and `dotenv` are disabled when left out; the machine environment is always inherited and ranks last if `env` is left out. |
-| `-d, --dotenv <path>`   | Plaintext dotenv file, repeatable (default `.env`). Missing files are ignored.                                                                                                        |
-| `-f, --format <format>` | `dotenv`, `ini`, `json` or `yaml`. Default: inferred from each file's extension (`dotenv` when unknown).                                                                              |
+| Option                  | Description                                                                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-o, --order <sources>` | Priority, highest first (default `sops,env,dotenv`). `sops` and `dotenv` are disabled when left out; the machine environment is always inherited and ranks last if `env` is left out.                |
+| `-d, --dotenv <path>`   | Plaintext dotenv file, repeatable (default `.env`). Missing files are ignored.                                                                                                                       |
+| `-l, --local <path>`    | Per-person SOPS file, repeatable (default `local.enc.env`). Loaded when present and silently skipped otherwise, like `.env`; layered over the files, so it wins over them. `--no-local` disables it. |
+| `-f, --format <format>` | `dotenv`, `ini`, `json` or `yaml`. Default: inferred from each file's extension (`dotenv` when unknown).                                                                                             |
 
+- **Local file:** `local.enc.env` next to where you run the command is picked up automatically (the `file` arguments become optional), so each person can override shared values without touching the committed file.
 - **Several files:** later ones win over earlier ones, among SOPS files and among dotenv files.
 - **Formats:** only top-level scalars (strings, numbers, booleans) become variables; nested yaml/json/ini content is ignored, with a warning.
 - **Exit code:** the command's own; `127` when it cannot be found, `2` for a usage error. `SIGINT`, `SIGTERM` and `SIGHUP` are forwarded.

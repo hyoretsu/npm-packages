@@ -29,6 +29,7 @@ async function main(): Promise<number> {
 		dotenv: args.dotenv,
 		files: args.files,
 		format: args.format,
+		local: args.local,
 		order: args.order,
 	});
 	return run(args.command, env);

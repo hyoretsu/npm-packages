@@ -9,6 +9,8 @@ export type SopsFormat = (typeof FORMATS)[number];
 /** Highest priority first. */
 export const DEFAULT_ORDER: readonly Source[] = ["sops", "env", "dotenv"];
 export const DEFAULT_DOTENV: readonly string[] = [".env"];
+/** Per-person encrypted files, loaded automatically (like `.env`) when present and layered over the explicit files. */
+export const DEFAULT_LOCAL: readonly string[] = ["local.enc.env"];
 
 export class UsageError extends Error {}
 

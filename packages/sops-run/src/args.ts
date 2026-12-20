@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import {
 	DEFAULT_DOTENV,
+	DEFAULT_LOCAL,
 	DEFAULT_ORDER,
 	FORMATS,
 	isFormat,
@@ -16,13 +17,15 @@ export interface CliArguments {
 	files: string[];
 	format?: SopsFormat;
 	help: boolean;
+	local: string[];
 	order: Source[];
 	version: boolean;
 }
 
-export const USAGE = `Usage: sops-run [options] <file...> -- <command...>
+export const USAGE = `Usage: sops-run [options] [file...] -- <command...>
 
 Runs <command> with the variables of the SOPS-encrypted <file>s decrypted in memory (nothing is written to disk).
+\`local.enc.env\` is loaded automatically when it exists, so no <file> is needed for it.
 
 Options:
   -o, --order <sources>  Priority of the sources, highest first, comma separated (default: sops,env,dotenv)
@@ -32,6 +35,9 @@ Options:
                          "sops" and "dotenv" are disabled when left out; the machine environment is always
                          inherited and ranks last when "env" is left out.
   -d, --dotenv <path>    A plaintext dotenv file, repeatable (default: .env). Missing files are ignored.
+  -l, --local <path>     A per-person SOPS file, repeatable (default: local.enc.env). Loaded when present, silently
+                         skipped otherwise, and layered over the <file>s, so it wins over them.
+      --no-local         Do not load any per-person file
   -f, --format <format>  Format of the SOPS files: ${FORMATS.join(", ")} (default: from the extension, dotenv when unknown)
   -h, --help             Show this help
   -v, --version          Show the version
@@ -58,6 +64,7 @@ export function parseCliArguments(argv: string[]): CliArguments {
 		dotenv: values.dotenv?.length ? values.dotenv : [...DEFAULT_DOTENV],
 		files: positionals,
 		help: values.help === true,
+		local: values["no-local"] ? [] : values.local?.length ? values.local : [...DEFAULT_LOCAL],
 		order: values.order === undefined ? [...DEFAULT_ORDER] : parseOrder(values.order),
 		version: values.version === true,
 	};
@@ -68,7 +75,6 @@ export function parseCliArguments(argv: string[]): CliArguments {
 		result.format = values.format;
 	}
 	if (result.help || result.version) return result;
-	if (result.files.length === 0) throw new UsageError("At least one SOPS file is required.");
 	if (result.command.length === 0) throw new UsageError('Missing command: put it after "--".');
 	return result;
 }
@@ -81,6 +87,8 @@ function parse(args: string[]) {
 			dotenv: { multiple: true, short: "d", type: "string" },
 			format: { short: "f", type: "string" },
 			help: { short: "h", type: "boolean" },
+			local: { multiple: true, short: "l", type: "string" },
+			"no-local": { type: "boolean" },
 			order: { short: "o", type: "string" },
 			version: { short: "v", type: "boolean" },
 		},

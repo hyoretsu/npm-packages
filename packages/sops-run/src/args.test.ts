@@ -37,12 +37,22 @@ describe("parseCliArguments", () => {
 	});
 
 	test("rejects malformed input", () => {
-		expect(() => parseCliArguments(["--", "true"])).toThrow(UsageError);
 		expect(() => parseCliArguments(["a.enc.env"])).toThrow(UsageError);
 		expect(() => parseCliArguments(["--order", "sops,nope", "a", "--", "true"])).toThrow(UsageError);
 		expect(() => parseCliArguments(["--order", "sops,sops", "a", "--", "true"])).toThrow(UsageError);
 		expect(() => parseCliArguments(["--format", "toml", "a", "--", "true"])).toThrow(UsageError);
 		expect(() => parseCliArguments(["--strict", "a", "--", "true"])).toThrow(UsageError);
+	});
+
+	test("allows a command without files and reads local files", () => {
+		const args = parseCliArguments(["--", "true"]);
+		expect(args.files).toEqual([]);
+		expect(args.local).toEqual(["local.enc.env"]);
+		expect(parseCliArguments(["-l", "me.enc.env", "-l", "x.enc.env", "--", "true"]).local).toEqual([
+			"me.enc.env",
+			"x.enc.env",
+		]);
+		expect(parseCliArguments(["--no-local", "--", "true"]).local).toEqual([]);
 	});
 
 	test("help and version need neither files nor command", () => {

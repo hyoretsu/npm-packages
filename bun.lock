@@ -272,7 +272,7 @@
     },
     "packages/sops-run": {
       "name": "sops-run",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "bin": {
         "sops-run": "dist/cli.js",
       },
