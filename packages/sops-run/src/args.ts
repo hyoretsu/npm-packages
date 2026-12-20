@@ -20,7 +20,7 @@ export interface CliArguments {
 	version: boolean;
 }
 
-export const USAGE = `Usage: with-secrets [options] <file...> -- <command...>
+export const USAGE = `Usage: sops-run [options] <file...> -- <command...>
 
 Runs <command> with the variables of the SOPS-encrypted <file>s decrypted in memory (nothing is written to disk).
 

@@ -20,7 +20,7 @@ export function run(command: readonly string[], env: NodeJS.ProcessEnv): Promise
 
 		child.on("error", error => {
 			cleanup();
-			console.error(`with-secrets: could not run ${file}: ${error.message}`);
+			console.error(`sops-run: could not run ${file}: ${error.message}`);
 			resolve((error as NodeJS.ErrnoException).code === "ENOENT" ? 127 : 126);
 		});
 		child.on("close", (code, signal) => {

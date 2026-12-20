@@ -17,7 +17,7 @@ function exec(args: string[], env: Record<string, string> = {}) {
 	});
 }
 
-describe("with-secrets CLI", () => {
+describe("sops-run CLI", () => {
 	test("shows usage with exit code 2 when malformed", () => {
 		const result = exec(["x"]);
 		expect(result.status).toBe(2);

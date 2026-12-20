@@ -13,7 +13,7 @@ export interface ResolveOptions {
 	format?: SopsFormat;
 	/** Sources by priority, highest first. Default: `["sops", "env", "dotenv"]`. */
 	order?: readonly Source[];
-	/** Receives the skip warnings. Default: `console.warn` prefixed with `with-secrets:`. */
+	/** Receives the skip warnings. Default: `console.warn` prefixed with `sops-run:`. */
 	warn?: (message: string) => void;
 }
 
@@ -27,7 +27,7 @@ export function resolveEnv(options: ResolveOptions): NodeJS.ProcessEnv {
 	const dotenv = options.dotenv ?? DEFAULT_DOTENV;
 	const env = options.env ?? process.env;
 	const order = options.order ?? DEFAULT_ORDER;
-	const warn = options.warn ?? ((message: string) => console.warn(`with-secrets: ${message}`));
+	const warn = options.warn ?? ((message: string) => console.warn(`sops-run: ${message}`));
 
 	const loaders: Record<Source, () => Record<string, string | undefined>> = {
 		dotenv: () => loadDotenvFiles(dotenv),

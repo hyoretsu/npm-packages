@@ -1,5 +1,5 @@
 {
-	"name": "@hyoretsu/with-secrets",
+	"name": "sops-run",
 	"description": "Run any command with SOPS-encrypted secrets decrypted in memory, merged with the machine environment and .env files in a configurable order",
 	"version": "0.1.0",
 	"keywords": [
@@ -15,7 +15,7 @@
 	"types": "dist/index.d.ts",
 	"type": "module",
 	"bin": {
-		"with-secrets": "dist/cli.js"
+		"sops-run": "dist/cli.js"
 	},
 	"files": [
 		"dist"
@@ -33,7 +33,7 @@
 		},
 		"./package.json": "./package.json"
 	},
-	"homepage": "https://github.com/hyoretsu/npm-packages/tree/main/packages/with-secrets",
+	"homepage": "https://github.com/hyoretsu/npm-packages/tree/main/packages/sops-run",
 	"bugs": {
 		"url": "https://github.com/hyoretsu/npm-packages/issues",
 		"email": "hyoretsu@gmail.com"

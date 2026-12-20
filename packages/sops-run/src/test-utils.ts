@@ -17,7 +17,7 @@ export interface Workspace {
 
 /** A temporary directory with its own age key, exported as SOPS_AGE_KEY for the current process. */
 export function createWorkspace(): Workspace {
-	const directory = mkdtempSync(join(tmpdir(), "with-secrets-"));
+	const directory = mkdtempSync(join(tmpdir(), "sops-run-"));
 	const generated = spawnSync("age-keygen", [], { encoding: "utf8" });
 	const key = generated.stdout
 		.split("\n")

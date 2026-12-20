@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
-const directory = mkdtempSync(join(tmpdir(), "with-secrets-smoke-"));
+const directory = mkdtempSync(join(tmpdir(), "sops-run-smoke-"));
 try {
 	writeFileSync(join(directory, ".env"), "A=dotenv\nB=dotenv\n");
 	const { B: _b, ...base } = process.env;

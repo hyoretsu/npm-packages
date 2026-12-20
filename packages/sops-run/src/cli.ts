@@ -12,7 +12,7 @@ async function main(): Promise<number> {
 		args = parseCliArguments(process.argv.slice(2));
 	} catch (error) {
 		if (!(error instanceof UsageError)) throw error;
-		console.error(`with-secrets: ${error.message}\n\n${USAGE}`);
+		console.error(`sops-run: ${error.message}\n\n${USAGE}`);
 		return 2;
 	}
 

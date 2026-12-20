@@ -1,10 +1,10 @@
-# @hyoretsu/with-secrets
+# sops-run
 
 Run any command with [SOPS](https://github.com/getsops/sops)-encrypted secrets decrypted **in memory**: no plaintext `.env` on disk. Works with Node ≥ 20.12 (no Bun required) and needs the `sops` binary on `PATH`.
 
 ```sh
-npx @hyoretsu/with-secrets dev.enc.env -- npm run dev
-with-secrets backend/dev.enc.env shared.enc.yaml -- node server.js
+npx sops-run dev.enc.env -- npm run dev
+sops-run backend/dev.enc.env shared.enc.yaml -- node server.js
 ```
 
 Each variable resolves on its own, taking the first source that defines it:
@@ -20,7 +20,7 @@ The default priority is `sops,env,dotenv`. A missing file, a missing `sops` or a
 ## CLI
 
 ```
-with-secrets [options] <file...> -- <command...>
+sops-run [options] <file...> -- <command...>
 ```
 
 | Option                  | Description                                                                                                                                                                           |
@@ -35,15 +35,15 @@ with-secrets [options] <file...> -- <command...>
 
 ```sh
 # the machine environment beats the encrypted file (handy to override one value in a shell)
-with-secrets --order env,sops dev.enc.env -- npm test
+sops-run --order env,sops dev.enc.env -- npm test
 # only the encrypted file, ignoring any .env
-with-secrets -o sops dev.enc.env -- npm start
+sops-run -o sops dev.enc.env -- npm start
 ```
 
 ## API
 
 ```ts
-import { resolveEnv, run } from "@hyoretsu/with-secrets";
+import { resolveEnv, run } from "sops-run";
 
 const env = resolveEnv({ files: ["dev.enc.env"], order: ["sops", "env", "dotenv"] });
 env.DERIVED = `${env.TOKEN}-suffix`; // project-specific derivations live in your own wrapper
