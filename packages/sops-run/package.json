@@ -1,7 +1,7 @@
 {
 	"name": "sops-run",
 	"description": "Run any command with SOPS-encrypted secrets decrypted in memory, merged with the machine environment and .env files in a configurable order",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"keywords": [
 		"age",
 		"cli",
