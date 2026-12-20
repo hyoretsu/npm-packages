@@ -1,0 +1,68 @@
+{
+	"name": "@hyoretsu/with-secrets",
+	"description": "Run any command with SOPS-encrypted secrets decrypted in memory, merged with the machine environment and .env files in a configurable order",
+	"version": "0.1.0",
+	"keywords": [
+		"age",
+		"cli",
+		"dotenv",
+		"env",
+		"secrets",
+		"sops"
+	],
+	"main": "dist/index.cjs",
+	"module": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"type": "module",
+	"bin": {
+		"with-secrets": "dist/cli.js"
+	},
+	"files": [
+		"dist"
+	],
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			}
+		},
+		"./package.json": "./package.json"
+	},
+	"homepage": "https://github.com/hyoretsu/npm-packages/tree/main/packages/with-secrets",
+	"bugs": {
+		"url": "https://github.com/hyoretsu/npm-packages/issues",
+		"email": "hyoretsu@gmail.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/hyoretsu/npm-packages.git"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "Aran Leite",
+		"email": "hyoretsu@gmail.com",
+		"url": "https://www.linkedin.com/in/aranleite"
+	},
+	"scripts": {
+		"build": "tsup",
+		"prepublishOnly": "bun run build",
+		"check-types": "tsc --noEmit",
+		"release": "npm publish --provenance --access public",
+		"test:node": "node scripts/node-smoke.mjs",
+		"test:unit": "bun test"
+	},
+	"devDependencies": {
+		"@hyoretsu/configs": "^1.2.18",
+		"@types/node": "^25.5.0",
+		"tsup": "^8.5.1",
+		"typescript": "^6.0.3"
+	},
+	"engines": {
+		"node": ">=20.12"
+	}
+}
