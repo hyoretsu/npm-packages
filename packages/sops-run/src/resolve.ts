@@ -17,7 +17,7 @@ export interface ResolveOptions {
 	 * Default: `["local.enc.env"]`; pass `[]` to disable.
 	 */
 	local?: readonly string[];
-	/** Sources by priority, highest first. Default: `["sops", "env", "dotenv"]`. */
+	/** Sources by priority, highest first. Default: `["sops", "dotenv", "env"]`. */
 	order?: readonly Source[];
 	/** Receives the skip warnings. Default: `console.warn` prefixed with `sops-run:`. */
 	warn?: (message: string) => void;

@@ -7,7 +7,7 @@ export const FORMATS = ["dotenv", "ini", "json", "yaml"] as const;
 export type SopsFormat = (typeof FORMATS)[number];
 
 /** Highest priority first. */
-export const DEFAULT_ORDER: readonly Source[] = ["sops", "env", "dotenv"];
+export const DEFAULT_ORDER: readonly Source[] = ["sops", "dotenv", "env"];
 export const DEFAULT_DOTENV: readonly string[] = [".env"];
 /** Per-person encrypted files, loaded automatically (like `.env`) when present and layered over the explicit files. */
 export const DEFAULT_LOCAL: readonly string[] = ["local.enc.env"];
@@ -22,7 +22,7 @@ export function isFormat(value: string): value is SopsFormat {
 	return (FORMATS as readonly string[]).includes(value);
 }
 
-/** Parses `sops,env,dotenv`: comma separated sources, highest priority first, no duplicates. */
+/** Parses `sops,dotenv,env`: comma separated sources, highest priority first, no duplicates. */
 export function parseOrder(value: string): Source[] {
 	const order: Source[] = [];
 	for (const raw of value.split(",")) {

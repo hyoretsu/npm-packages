@@ -57,9 +57,9 @@ describe.skipIf(!hasSops)("resolveEnv with sops", () => {
 
 		expect(resolveEnv({ dotenv: [dotenv], env, files: [file] })).toEqual({
 			A: "sops",
-			B: "env",
+			B: "dotenv",
 			C: "env",
-			EMPTY: "env",
+			EMPTY: "dotenv",
 		});
 		expect(
 			resolveEnv({ dotenv: [dotenv], env, files: [file], order: ["env", "sops", "dotenv"] }),

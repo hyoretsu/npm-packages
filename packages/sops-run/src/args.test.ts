@@ -7,14 +7,14 @@ describe("parseCliArguments", () => {
 		const args = parseCliArguments(["a.enc.env", "b.enc.yaml", "--", "node", "-e", "1"]);
 		expect(args.files).toEqual(["a.enc.env", "b.enc.yaml"]);
 		expect(args.command).toEqual(["node", "-e", "1"]);
-		expect(args.order).toEqual(["sops", "env", "dotenv"]);
+		expect(args.order).toEqual(["sops", "dotenv", "env"]);
 		expect(args.dotenv).toEqual([".env"]);
 	});
 
 	test("keeps options after the separator inside the command", () => {
 		const args = parseCliArguments(["a.enc.env", "--", "tool", "--order", "x"]);
 		expect(args.command).toEqual(["tool", "--order", "x"]);
-		expect(args.order).toEqual(["sops", "env", "dotenv"]);
+		expect(args.order).toEqual(["sops", "dotenv", "env"]);
 	});
 
 	test("reads order, dotenv and format", () => {

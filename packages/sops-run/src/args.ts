@@ -28,7 +28,7 @@ Runs <command> with the variables of the SOPS-encrypted <file>s decrypted in mem
 \`local.enc.env\` is loaded automatically when it exists, so no <file> is needed for it.
 
 Options:
-  -o, --order <sources>  Priority of the sources, highest first, comma separated (default: sops,env,dotenv)
+  -o, --order <sources>  Priority of the sources, highest first, comma separated (default: sops,dotenv,env)
                            sops    the decrypted files (empty values are ignored)
                            env     the machine environment
                            dotenv  the plaintext dotenv files below

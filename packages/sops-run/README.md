@@ -15,7 +15,7 @@ Each variable resolves on its own, taking the first source that defines it:
 | `env`    | the machine environment                            |
 | `dotenv` | plaintext dotenv files (`.env` by default), if any |
 
-The default priority is `sops,env,dotenv`. A missing file, a missing `sops` or a failed decryption (for instance no key on the machine) only skips that file, with a warning, so contributors and CI without the key keep working with their own environment. There is deliberately no strict mode.
+The default priority is `sops,dotenv,env`. A missing file, a missing `sops` or a failed decryption (for instance no key on the machine) only skips that file, with a warning, so contributors and CI without the key keep working with their own environment. There is deliberately no strict mode.
 
 ## CLI
 
@@ -25,7 +25,7 @@ sops-run [options] <file...> -- <command...>
 
 | Option                  | Description                                                                                                                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-o, --order <sources>` | Priority, highest first (default `sops,env,dotenv`). `sops` and `dotenv` are disabled when left out; the machine environment is always inherited and ranks last if `env` is left out.                |
+| `-o, --order <sources>` | Priority, highest first (default `sops,dotenv,env`). `sops` and `dotenv` are disabled when left out; the machine environment is always inherited and ranks last if `env` is left out.                |
 | `-d, --dotenv <path>`   | Plaintext dotenv file, repeatable (default `.env`). Missing files are ignored.                                                                                                                       |
 | `-l, --local <path>`    | Per-person SOPS file, repeatable (default `local.enc.env`). Loaded when present and silently skipped otherwise, like `.env`; layered over the files, so it wins over them. `--no-local` disables it. |
 | `-f, --format <format>` | `dotenv`, `ini`, `json` or `yaml`. Default: inferred from each file's extension (`dotenv` when unknown).                                                                                             |
@@ -47,7 +47,7 @@ sops-run -o sops dev.enc.env -- npm start
 ```ts
 import { resolveEnv, run } from "sops-run";
 
-const env = resolveEnv({ files: ["dev.enc.env"], order: ["sops", "env", "dotenv"] });
+const env = resolveEnv({ files: ["dev.enc.env"], order: ["sops", "dotenv", "env"] });
 env.DERIVED = `${env.TOKEN}-suffix`; // project-specific derivations live in your own wrapper
 process.exitCode = await run(["npm", "run", "dev"], env);
 ```
