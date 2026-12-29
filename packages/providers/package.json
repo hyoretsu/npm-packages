@@ -87,6 +87,16 @@
 				"default": "./dist/LoggingProvider/index.cjs"
 			}
 		},
+		"./whatsapp": {
+			"import": {
+				"types": "./dist/WhatsAppProvider/index.d.ts",
+				"default": "./dist/WhatsAppProvider/index.js"
+			},
+			"require": {
+				"types": "./dist/WhatsAppProvider/index.d.cts",
+				"default": "./dist/WhatsAppProvider/index.cjs"
+			}
+		},
 		"./package.json": "./package.json"
 	},
 	"homepage": "https://github.com/hyoretsu/npm-packages/tree/main/packages/providers",

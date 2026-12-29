@@ -4,14 +4,15 @@
 
 Driver libraries are **optional peer dependencies** — install only what you use. The package no longer pulls every driver on install.
 
-| Subpath | Drivers (install as needed) |
-| --- | --- |
-| `@hyoretsu/providers/cache` | `ioredis` |
-| `@hyoretsu/providers/hash` | `bcrypt`, `bcryptjs` |
-| `@hyoretsu/providers/jwt` | `jose`, `jsonwebtoken` |
-| `@hyoretsu/providers/mail` | `nodemailer`, `nodemailer-sendgrid` |
-| `@hyoretsu/providers/messaging` | `amqplib` (RabbitMQ), `kafkajs` |
-| `@hyoretsu/providers/logging` | `pino`, `pino-loki`, `@opentelemetry/*` |
+| Subpath                         | Drivers (install as needed)             |
+| ------------------------------- | --------------------------------------- |
+| `@hyoretsu/providers/cache`     | `ioredis`                               |
+| `@hyoretsu/providers/hash`      | `bcrypt`, `bcryptjs`                    |
+| `@hyoretsu/providers/jwt`       | `jose`, `jsonwebtoken`                  |
+| `@hyoretsu/providers/mail`      | `nodemailer`, `nodemailer-sendgrid`     |
+| `@hyoretsu/providers/messaging` | `amqplib` (RabbitMQ), `kafkajs`         |
+| `@hyoretsu/providers/logging`   | `pino`, `pino-loki`, `@opentelemetry/*` |
+| `@hyoretsu/providers/whatsapp`  | none (WAHA over `fetch`)                |
 
 ### Lazy registries (breaking change in v2)
 
@@ -37,6 +38,7 @@ If you're using `tsyringe`, be sure to use `container.registerInstance()` instea
 A simple provider to generate and compare hashes.
 
 You need environment variables to use it.
+
 > `HASH_DRIVER = "bcrypt"`
 
 - **`mailProviders`**
@@ -44,15 +46,33 @@ You need environment variables to use it.
 A simple provider to send emails using Nodemailer. Has constructor.
 
 You need environment variables to use it.
+
 > `MAIL_DRIVER = "ethereal" | "gmail" | "nodemailer" | "sendgrid"`
 >
 > If using Gmail/Nodemailer:
+>
 > - `MAIL_PASS`
 > - `MAIL_USER`
 >
 > If using Nodemailer:
+>
 > - `MAIL_HOST`
 > - `MAIL_PORT`
 >
 > If using Sendgrid:
+>
 > - `SENDGRID_API_KEY`
+
+- **`whatsAppProviders`**
+
+A provider to send WhatsApp messages to Brazilian mobiles through a self-hosted [WAHA](https://waha.devlike.pro) instance. Has constructor.
+
+You need environment variables to use it.
+
+> `WHATSAPP_DRIVER = "waha"` (read by your app to pick the registry key)
+>
+> If using WAHA:
+>
+> - `WAHA_BASE_URL`
+> - `WAHA_API_KEY` (optional)
+> - `WAHA_SESSION` (optional, `default`)

@@ -6,3 +6,4 @@ export * from "./LoggingProvider";
 export * from "./MailProvider";
 export * from "./MessagingProvider";
 export * from "./StorageProvider";
+export * from "./WhatsAppProvider";
