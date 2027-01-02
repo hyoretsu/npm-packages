@@ -1,7 +1,7 @@
 {
 	"name": "@hyoretsu/providers",
 	"description": "A collection of useful providers for Node.js",
-	"version": "2.2.0",
+	"version": "2.3.0",
 	"keywords": [
 		"backend",
 		"nodejs",
