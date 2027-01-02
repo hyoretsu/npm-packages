@@ -68,8 +68,10 @@ You need environment variables to use it.
 
 Social sign-in (authorization code flow) and the list of people the user knows on that network. Has constructor.
 
-You need environment variables to use it, unless you pass `{ clientId, clientSecret }`.
+You need environment variables to use it, unless you pass the options to the constructor (`{ clientId, clientSecret }` for the others; for Apple, `{ clientId, keyId, teamId, privateKey }`).
 
+> `APPLE_CLIENT_ID` (Services ID), `APPLE_KEY_ID`, `APPLE_TEAM_ID`, `APPLE_PRIVATE_KEY` (contents of the `.p8` key), optional `APPLE_APP_BUNDLE_IDENTIFIER`
+>
 > `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 >
 > `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` (optional, `common`)
@@ -80,6 +82,7 @@ You need environment variables to use it, unless you pass `{ clientId, clientSec
 
 | Driver      | `listConnections` returns                   | Extra scope (`connectionScopes`) | PKCE |
 | ----------- | ------------------------------------------- | -------------------------------- | ---- |
+| `apple`     | nothing: Apple has no contacts API          | none                             | yes  |
 | `google`    | Google Contacts, by e-mail                  | `contacts.readonly`              | yes  |
 | `microsoft` | Outlook contacts, by e-mail                 | `Contacts.Read`                  | yes  |
 | `facebook`  | friends who also use the app, by account id | `user_friends`                   | no   |
@@ -106,7 +109,7 @@ try {
 }
 ```
 
-Only link an account by e-mail when `profile.emailVerified` is true: Microsoft and Facebook never assert it. Ask for `includeConnections` only after the user agreed to it. Google's contacts scope and Facebook's `user_friends` need the provider's app review before the general public can grant them. Errors carry the status and the operation, never tokens or response bodies.
+Only link an account by e-mail when `profile.emailVerified` is true: Microsoft and Facebook never assert it, and Apple only asserts it for some accounts. Apple's client secret is not a fixed value: the driver signs a short-lived ES256 JWT (150 days) with the team's `.p8` key on every code exchange, asks for `response_mode=form_post` (Apple answers the callback with a POST), and reads the profile from the identity token. It sends the name only on the first consent, so `profile.name` is empty and callers fall back to the e-mail. `listConnections` always returns `[]` for Apple. Ask for `includeConnections` only after the user agreed to it. Google's contacts scope and Facebook's `user_friends` need the provider's app review before the general public can grant them. Errors carry the status and the operation, never tokens or response bodies.
 
 - **`whatsAppProviders`**
 

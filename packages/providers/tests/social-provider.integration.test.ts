@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, generateKeyPairSync, verify } from "node:crypto";
 import { resolveProvider, type SocialProviderKeys, socialProviders } from "../src";
 
 interface Call {
@@ -283,5 +283,136 @@ test("credentials come from the environment", async () => {
 		for (const [name, value] of Object.entries({ GOOGLE_CLIENT_ID: id, GOOGLE_CLIENT_SECRET: secret }))
 			if (value === undefined) delete process.env[name];
 			else process.env[name] = value;
+	}
+});
+
+const appleKeys = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const applePrivateKey = appleKeys.privateKey.export({ format: "pem", type: "pkcs8" }).toString();
+const appleOptions = {
+	clientId: "br.com.example.web",
+	clientSecret: "",
+	keyId: "KEY123",
+	privateKey: applePrivateKey,
+	teamId: "TEAM123",
+};
+
+async function apple() {
+	const calls: Call[] = [];
+	const fetchImpl = (async (url: string, init: RequestInit) => {
+		const call = {
+			body: new URLSearchParams(init.body as URLSearchParams | undefined),
+			headers: new Headers(init.headers),
+			signal: init.signal,
+			url: new URL(url),
+		};
+		calls.push(call);
+		return Response.json({
+			access_token: "apple-access",
+			expires_in: 3600,
+			id_token: "header.payload.sig",
+		});
+	}) as unknown as typeof fetch;
+	const provider = await resolveProvider(socialProviders, "apple", appleOptions, fetchImpl);
+	return { calls, provider };
+}
+
+test("Apple sends a signed ES256 client secret and asks for form_post with PKCE", async () => {
+	const { calls, provider } = await apple();
+	const url = new URL(provider.createAuthorizationUrl({ codeVerifier, redirectUri, state: "s" }));
+	expect(`${url.origin}${url.pathname}`).toBe("https://appleid.apple.com/auth/authorize");
+	expect(url.searchParams.get("client_id")).toBe("br.com.example.web");
+	expect(url.searchParams.get("response_type")).toBe("code id_token");
+	expect(url.searchParams.get("response_mode")).toBe("form_post");
+	expect(url.searchParams.get("scope")).toContain("email");
+	expect(url.searchParams.get("scope")).toContain("name");
+	expect(url.searchParams.get("code_challenge_method")).toBe("S256");
+	expect(url.searchParams.get("code_challenge")).toBe(
+		createHash("sha256").update(codeVerifier).digest("base64url"),
+	);
+
+	await provider.exchangeCode({ code: "c", codeVerifier, redirectUri });
+	expect(calls[0].url.href).toBe("https://appleid.apple.com/auth/token");
+	const secret = calls[0].body.get("client_secret") ?? "";
+	const [header, payload, signature] = secret.split(".");
+	expect(JSON.parse(Buffer.from(header, "base64url").toString())).toEqual({
+		alg: "ES256",
+		kid: "KEY123",
+		typ: "JWT",
+	});
+	const claims = JSON.parse(Buffer.from(payload, "base64url").toString());
+	expect(claims).toMatchObject({
+		aud: "https://appleid.apple.com",
+		iss: "TEAM123",
+		sub: "br.com.example.web",
+	});
+	expect(claims.exp - claims.iat).toBe(150 * 24 * 60 * 60);
+	expect(claims.exp - claims.iat).toBeLessThanOrEqual(15777000);
+	expect(
+		verify(
+			"sha256",
+			Buffer.from(`${header}.${payload}`),
+			{ dsaEncoding: "ieee-p1363", key: appleKeys.publicKey },
+			Buffer.from(signature, "base64url"),
+		),
+	).toBe(true);
+	expect(calls[0].body.get("code_verifier")).toBe(codeVerifier);
+});
+
+test("Apple reads the identity token and never assumes the e-mail is verified", async () => {
+	const { provider } = await apple();
+	const token = (claims: object) => `h.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.s`;
+	for (const [value, expected] of [
+		[true, true],
+		["true", true],
+		[false, false],
+		["false", false],
+		[undefined, false],
+	] as const) {
+		expect(
+			await provider.getProfile({
+				accessToken: "t",
+				idToken: token({
+					email: "relay@privaterelay.appleid.com",
+					email_verified: value,
+					sub: "001",
+				}),
+			}),
+		).toEqual({
+			email: "relay@privaterelay.appleid.com",
+			emailVerified: expected,
+			id: "001",
+			image: null,
+			name: "",
+		});
+	}
+	expect(await provider.getProfile({ accessToken: "t" })).toMatchObject({
+		email: null,
+		emailVerified: false,
+	});
+});
+
+test("Apple has no contacts API and never calls the network for connections", async () => {
+	const { calls, provider } = await apple();
+	expect(provider.connectionScopes).toEqual([]);
+	expect(await provider.listConnections("t")).toEqual([]);
+	expect(calls).toHaveLength(0);
+});
+
+test("Apple names the missing credential variable", async () => {
+	const Provider = await socialProviders.apple();
+	const names = ["APPLE_CLIENT_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY", "APPLE_TEAM_ID"] as const;
+	const saved = Object.fromEntries(names.map(name => [name, process.env[name]]));
+	try {
+		for (const name of names) {
+			for (const other of names)
+				process.env[other] = other === "APPLE_PRIVATE_KEY" ? applePrivateKey : "x";
+			delete process.env[name];
+			expect(() => new Provider()).toThrow(name);
+		}
+	} finally {
+		for (const name of names) {
+			if (saved[name] === undefined) delete process.env[name];
+			else process.env[name] = saved[name];
+		}
 	}
 });
