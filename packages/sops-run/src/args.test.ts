@@ -7,14 +7,14 @@ describe("parseCliArguments", () => {
 		const args = parseCliArguments(["a.enc.env", "b.enc.yaml", "--", "node", "-e", "1"]);
 		expect(args.files).toEqual(["a.enc.env", "b.enc.yaml"]);
 		expect(args.command).toEqual(["node", "-e", "1"]);
-		expect(args.order).toEqual(["sops", "dotenv", "env"]);
+		expect(args.order).toEqual(["local", "dotenv", "env", "sops", "defaults"]);
 		expect(args.dotenv).toEqual([".env"]);
 	});
 
 	test("keeps options after the separator inside the command", () => {
 		const args = parseCliArguments(["a.enc.env", "--", "tool", "--order", "x"]);
 		expect(args.command).toEqual(["tool", "--order", "x"]);
-		expect(args.order).toEqual(["sops", "dotenv", "env"]);
+		expect(args.order).toEqual(["local", "dotenv", "env", "sops", "defaults"]);
 	});
 
 	test("reads order, dotenv and format", () => {
@@ -58,5 +58,12 @@ describe("parseCliArguments", () => {
 	test("help and version need neither files nor command", () => {
 		expect(parseCliArguments(["--help"]).help).toBe(true);
 		expect(parseCliArguments(["-v"]).version).toBe(true);
+	});
+
+	test("names the environment and the directory", () => {
+		expect(parseCliArguments(["--", "true"])).toMatchObject({ environment: "dev", files: [] });
+		const args = parseCliArguments(["--env", "staging", "-C", "backend", "--", "true"]);
+		expect(args).toMatchObject({ cwd: "backend", environment: "staging" });
+		expect(() => parseCliArguments(["--env", "../prod", "--", "true"])).toThrow(UsageError);
 	});
 });

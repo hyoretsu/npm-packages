@@ -29,7 +29,7 @@ export function createWorkspace(): Workspace {
 	const path = (name: string) => join(directory, name);
 	return {
 		encrypted(name, content) {
-			const plaintext = path(`plain-${name}`);
+			const plaintext = path(`${name}.plain`);
 			writeFileSync(plaintext, content);
 			const format = name.endsWith(".json")
 				? "json"

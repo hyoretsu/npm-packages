@@ -23,7 +23,7 @@ try {
 		],
 		{ cwd: directory, encoding: "utf8", env: { ...base, A: "env" } },
 	);
-	if (result.status !== 0 || result.stdout.trim() !== "env,dotenv") {
+	if (result.status !== 0 || result.stdout.trim() !== "dotenv,dotenv") {
 		console.error(result.stdout, result.stderr);
 		process.exit(1);
 	}

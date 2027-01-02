@@ -4,10 +4,14 @@ import { constants } from "node:os";
 const FORWARDED_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 /** Runs `command` with inherited stdio and `env`, forwarding termination signals. Resolves with its exit code. */
-export function run(command: readonly string[], env: NodeJS.ProcessEnv): Promise<number> {
+export function run(
+	command: readonly string[],
+	env: NodeJS.ProcessEnv,
+	{ cwd }: { cwd?: string } = {},
+): Promise<number> {
 	return new Promise(resolve => {
 		const [file, ...args] = command;
-		const child = spawn(file, args, { env, stdio: "inherit" });
+		const child = spawn(file, args, { cwd, env, stdio: "inherit" });
 
 		const forwarders = FORWARDED_SIGNALS.map(signal => {
 			const forward = () => child.kill(signal);

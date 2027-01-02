@@ -1,4 +1,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { resolveEnv } from "./resolve";
 import { inferFormat } from "./sops";
 import { createWorkspace, hasSops } from "./test-utils";
@@ -56,7 +59,7 @@ describe.skipIf(!hasSops)("resolveEnv with sops", () => {
 		const env = { A: "env", B: "env", C: "env", EMPTY: "env" };
 
 		expect(resolveEnv({ dotenv: [dotenv], env, files: [file] })).toEqual({
-			A: "sops",
+			A: "dotenv",
 			B: "dotenv",
 			C: "env",
 			EMPTY: "dotenv",
@@ -146,5 +149,65 @@ describe.skipIf(!hasSops)("resolveEnv with local.enc.env", () => {
 			process.chdir(previous);
 		}
 		expect(warnings).toEqual([]);
+	});
+});
+
+describe("the files of an environment", () => {
+	test("plaintext: .env beats the machine, which beats .env.<name>; empty values are unset", () => {
+		const directory = mkdtempSync(join(tmpdir(), "sops-run-plain-"));
+		try {
+			writeFileSync(join(directory, ".env"), "A=person\nEMPTY=\n");
+			writeFileSync(join(directory, ".env.dev"), "A=dev\nB=dev\nC=dev\nEMPTY=dev\nUNSET=\n");
+			writeFileSync(join(directory, ".env.staging"), "C=staging\n");
+			const env = { A: "machine", B: "machine" };
+			expect(resolveEnv({ cwd: directory, env, warn })).toEqual({
+				A: "person",
+				B: "machine",
+				C: "dev",
+				EMPTY: "dev",
+			});
+			expect(resolveEnv({ cwd: directory, env, environment: "staging", warn })).toEqual({
+				A: "person",
+				B: "machine",
+				C: "staging",
+			});
+		} finally {
+			rmSync(directory, { force: true, recursive: true });
+		}
+	});
+
+	test("ranks the five sources, each below the previous one", () => {
+		if (!hasSops) return;
+		const own = createWorkspace();
+		try {
+			own.encrypted("local.enc.env", "A=local\n");
+			own.plain(".env", "A=dotenv\nB=dotenv\n");
+			own.encrypted("dev.enc.env", "A=sops\nB=sops\nC=sops\nD=sops\n");
+			own.plain(".env.dev", "A=defaults\nB=defaults\nC=defaults\nD=defaults\nE=defaults\n");
+			const env = { A: "env", B: "env", C: "env" };
+			warnings.length = 0;
+			expect(resolveEnv({ cwd: own.path("."), env, warn })).toEqual({
+				A: "local",
+				B: "dotenv",
+				C: "env",
+				D: "sops",
+				E: "defaults",
+			});
+			expect(warnings).toEqual([]);
+
+			// Explicit files replace dev.enc.env, and an order without "local" keeps it right above "sops".
+			const other = own.encrypted("other.enc.env", "A=other\nF=other\n");
+			const explicit = resolveEnv({
+				cwd: own.path("."),
+				env,
+				files: [other],
+				order: ["sops", "env"],
+				warn,
+			});
+			expect(explicit).toEqual({ A: "local", B: "env", C: "env", F: "other" });
+		} finally {
+			own.remove();
+			if (workspace) process.env.SOPS_AGE_KEY = workspace.key;
+		}
 	});
 });
