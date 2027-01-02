@@ -5,5 +5,6 @@ export * from "./lazy";
 export * from "./LoggingProvider";
 export * from "./MailProvider";
 export * from "./MessagingProvider";
+export * from "./SocialProvider";
 export * from "./StorageProvider";
 export * from "./WhatsAppProvider";

@@ -87,6 +87,16 @@
 				"default": "./dist/LoggingProvider/index.cjs"
 			}
 		},
+		"./social": {
+			"import": {
+				"types": "./dist/SocialProvider/index.d.ts",
+				"default": "./dist/SocialProvider/index.js"
+			},
+			"require": {
+				"types": "./dist/SocialProvider/index.d.cts",
+				"default": "./dist/SocialProvider/index.cjs"
+			}
+		},
 		"./whatsapp": {
 			"import": {
 				"types": "./dist/WhatsAppProvider/index.d.ts",

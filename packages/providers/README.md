@@ -12,6 +12,7 @@ Driver libraries are **optional peer dependencies** — install only what you us
 | `@hyoretsu/providers/mail`      | `nodemailer`, `nodemailer-sendgrid`     |
 | `@hyoretsu/providers/messaging` | `amqplib` (RabbitMQ), `kafkajs`         |
 | `@hyoretsu/providers/logging`   | `pino`, `pino-loki`, `@opentelemetry/*` |
+| `@hyoretsu/providers/social`    | none (OAuth and APIs over `fetch`)      |
 | `@hyoretsu/providers/whatsapp`  | none (WAHA over `fetch`)                |
 
 ### Lazy registries (breaking change in v2)
@@ -62,6 +63,50 @@ You need environment variables to use it.
 > If using Sendgrid:
 >
 > - `SENDGRID_API_KEY`
+
+- **`socialProviders`**
+
+Social sign-in (authorization code flow) and the list of people the user knows on that network. Has constructor.
+
+You need environment variables to use it, unless you pass `{ clientId, clientSecret }`.
+
+> `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+>
+> `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` (optional, `common`)
+>
+> `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`
+>
+> `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
+
+| Driver      | `listConnections` returns                   | Extra scope (`connectionScopes`) | PKCE |
+| ----------- | ------------------------------------------- | -------------------------------- | ---- |
+| `google`    | Google Contacts, by e-mail                  | `contacts.readonly`              | yes  |
+| `microsoft` | Outlook contacts, by e-mail                 | `Contacts.Read`                  | yes  |
+| `facebook`  | friends who also use the app, by account id | `user_friends`                   | no   |
+| `github`    | mutual follows, by account id               | none                             | yes  |
+
+```ts
+import { resolveProvider } from "@hyoretsu/providers";
+import { SocialPermissionError, socialProviders } from "@hyoretsu/providers/social";
+
+const google = await resolveProvider(socialProviders, "google");
+
+// Keep state and codeVerifier in the user's session, then redirect.
+const url = google.createAuthorizationUrl({ codeVerifier, includeConnections: true, redirectUri, state });
+
+// In the callback, after checking state:
+const tokens = await google.exchangeCode({ code, codeVerifier, redirectUri });
+const profile = await google.getProfile(tokens);
+try {
+	const people = await google.listConnections(tokens.accessToken, { limit: 500 });
+} catch (error) {
+	if (error instanceof SocialPermissionError) {
+		// Ask for the permission again.
+	}
+}
+```
+
+Only link an account by e-mail when `profile.emailVerified` is true: Microsoft and Facebook never assert it. Ask for `includeConnections` only after the user agreed to it. Google's contacts scope and Facebook's `user_friends` need the provider's app review before the general public can grant them. Errors carry the status and the operation, never tokens or response bodies.
 
 - **`whatsAppProviders`**
 
